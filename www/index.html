@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>STEGO VAULT // Glassmorphism</title>
+<style>
+  :root {
+    --bg: #070b18;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-strong: rgba(15, 23, 42, 0.58);
+    --border: rgba(255, 255, 255, 0.16);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #7c3aed;
+    --cyan: #38bdf8;
+    --teal: #10b981;
+    --danger: #f43f5e;
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 16px 12px 32px;
+    overflow-x: hidden;
+    position: relative;
+  }
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(95px);
+    opacity: 0.48;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .orb-1 { width: 320px; height: 320px; background: #7c3aed; top: -90px; left: -80px; }
+  .orb-2 { width: 300px; height: 300px; background: #0ea5e9; top: -60px; right: -80px; }
+  .orb-3 { width: 340px; height: 340px; background: #10b981; bottom: -120px; right: 10%; }
+  .orb-4 { width: 280px; height: 280px; background: #a855f7; bottom: -90px; left: 6%; }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .header {
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand h1 { font-size: 19px; letter-spacing: 0.6px; }
+  .brand p { font-size: 11.5px; color: var(--cyan); margin-top: 2px; }
+  .lang-switch {
+    display: flex;
+    gap: 4px;
+    background: rgba(10, 15, 30, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .lang-btn.active { background: var(--accent); color: #fff; }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 15px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 11px 8px;
+    border-radius: 11px;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .tab-btn.active-hide { background: var(--accent); color: #fff; }
+  .tab-btn.active-extract { background: var(--teal); color: #051419; }
+
+  .card { padding: 18px 16px; background: var(--glass-strong); }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > input { min-width: 0; flex: 1; }
+  .seed-actions { display: flex; gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  input[type="text"], input[type="password"], textarea {
+    width: 100%;
+    background: rgba(8, 13, 28, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    color: #fff;
+    font-family: "Consolas", monospace;
+    font-size: 15px;
+    padding: 11px 12px;
+    outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--cyan); }
+  textarea { resize: vertical; min-height: 86px; }
+
+  .btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    min-height: 44px;
+  }
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    border: none;
+    padding: 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    min-height: 48px;
+  }
+  .btn-teal {
+    width: 100%;
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    color: #041318;
+    border: none;
+    padding: 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    min-height: 48px;
+  }
+  .btn:disabled { opacity: 0.55; }
+
+  .mode-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .pill-group {
+    display: flex;
+    gap: 4px;
+    background: rgba(8, 13, 28, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .pill {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .pill.active { background: var(--accent); color: #fff; }
+
+  .sub-glass {
+    background: rgba(8, 13, 28, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 13px;
+  }
+  .cap-text { font-size: 12.5px; margin-bottom: 8px; }
+  .progress { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .progress-bar { height: 100%; width: 0%; background: var(--teal); transition: width 0.2s ease; }
+  .progress-bar.danger { background: var(--danger); }
+  .seed-out { color: var(--teal) !important; font-weight: 700; }
+
+  .status-msg { font-size: 12.5px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; display: none; }
+  .status-msg.ok { display: block; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+  .status-msg.err { display: block; background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45); color: #fecdd3; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; gap: 10px; }
+    .mode-header { flex-direction: column; align-items: stretch; }
+    .pill-group { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .seed-row { flex-direction: column; align-items: stretch; }
+    .seed-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .seed-actions .btn { width: 100%; text-align: center; }
+  }
+  @media (max-width: 380px) {
+    .header { flex-direction: column; align-items: stretch; }
+    .lang-switch { justify-content: space-between; }
+    .lang-btn { flex: 1; text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+
+  <div class="app">
+    <div class="glass header">
+      <div class="brand">
+        <h1>STEGO VAULT</h1>
+        <p id="subtitle">Offline • AES-256-GCM + LSB</p>
+      </div>
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="uk">UA</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="glass tabs">
+      <button class="tab-btn active-hide" id="tabHideBtn"></button>
+      <button class="tab-btn" id="tabExtractBtn"></button>
+    </div>
+
+    <div class="glass card">
+      <!-- HIDE -->
+      <div id="hidePane">
+        <div class="field">
+          <label id="lblHideSrc"></label>
+          <div class="row">
+            <input type="text" id="hideImgName" readonly placeholder="—" />
+            <input type="file" id="hideImgInput" accept="image/*" class="hidden" />
+            <button class="btn" id="btnHideImg"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="mode-header">
+            <label id="lblHideMode" style="margin:0"></label>
+            <div class="pill-group">
+              <button class="pill active" id="pillText"></button>
+              <button class="pill" id="pillFile"></button>
+            </div>
+          </div>
+          <div id="textModeBox"><textarea id="secretText"></textarea></div>
+          <div id="fileModeBox" class="hidden">
+            <div class="row">
+              <input type="text" id="secretFileName" readonly placeholder="—" />
+              <input type="file" id="secretFileInput" class="hidden" />
+              <button class="btn" id="btnSecretFile"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-glass">
+          <div class="cap-text" id="capText"></div>
+          <div class="progress"><div class="progress-bar" id="capBar"></div></div>
+        </div>
+
+        <div class="grid-2 field">
+          <div><label id="lblHidePwd"></label><input type="password" id="hidePwd" /></div>
+          <div><label id="lblHideSeed"></label><input type="text" id="hideCustomSeed" /></div>
+        </div>
+
+        <button class="btn btn-primary" id="btnRunHide"></button>
+
+        <div class="sub-glass" style="margin-top:13px; margin-bottom:0;">
+          <label id="lblSeedStatus" style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px;"></label>
+          <div class="row seed-row">
+            <input type="text" id="generatedSeed" class="seed-out" readonly value="—" />
+            <div class="seed-actions">
+              <button class="btn" id="btnCopySeed"></button>
+              <button class="btn" id="btnSaveKey"></button>
+            </div>
+          </div>
+        </div>
+        <div class="status-msg" id="hideStatus"></div>
+      </div>
+
+      <!-- EXTRACT -->
+      <div id="extractPane" class="hidden">
+        <div class="field">
+          <label id="lblExtImg"></label>
+          <div class="row">
+            <input type="text" id="extImgName" readonly placeholder="—" />
+            <input type="file" id="extImgInput" accept="image/png,image/bmp" class="hidden" />
+            <button class="btn" id="btnExtImg"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="lblExtSeed"></label>
+          <div class="row">
+            <input type="text" id="extSeed" />
+            <input type="file" id="extKeyInput" accept=".key,.txt" class="hidden" />
+            <button class="btn" id="btnExtKey"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="lblExtPwd"></label>
+          <input type="password" id="extPwd" />
+        </div>
+
+        <button class="btn btn-teal" id="btnRunExtract"></button>
+
+        <div class="field" style="margin-top:13px; margin-bottom:0;">
+          <label id="lblExtRes"></label>
+          <textarea id="extractedText" readonly style="color:var(--teal); min-height:110px;"></textarea>
+        </div>
+        <div class="status-msg" id="extractStatus"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const TR = {
+  uk: {
+    subtitle: "Offline • AES-256-GCM + LSB",
+    tab_hide: "🔒 Сховати дані", tab_extract: "🔓 Витягти дані",
+    hide_src: "1. Зображення-контейнер:", hide_mode: "2. Що сховати:",
+    mode_text: "✍ Текст", mode_file: "📎 Файл", browse: "Огляд...",
+    cap_def: "Оберіть зображення-контейнер",
+    cap_ready: "Контейнер {res} • Доступно: {kb} КБ",
+    cap_ok: "Заповнено: {used} КБ із {max} КБ ({pct}%) ✓",
+    cap_over: "Переповнення: {used} КБ > {max} КБ ✕",
+    pwd: "3. Пароль шифрування (AES):", seed: "4. Свій сід (необов'язково):",
+    btn_hide: "ЗАШИФРУВАТИ ТА СХОВАТИ", btn_hide_busy: "ШИФРУВАННЯ...",
+    seed_def: "Згенерований ключ пікселів (СІД):",
+    seed_copied: "Ключ скопійовано ✓", seed_saved: "Ключ збережено у .key ✓",
+    copy: "📋 Копіювати", save_key: "💾 У .key",
+    ext_img: "1. Зображення зі схованими даними (.png):",
+    ext_seed: "2. Ключ пікселів (СІД або .key):", from_key: "📂 .key",
+    ext_pwd: "3. Пароль розшифрування (AES):",
+    btn_ext: "ВИТЯГТИ ТА РОЗШИФРУВАТИ", btn_ext_busy: "РОЗШИФРОВКА...",
+    ext_res: "Розшифрований текст:",
+    err_fields: "Заповніть усі обов'язкові поля.",
+    err_space: "Дані не вміщуються у це зображення!",
+    err_decrypt: "Невірний пароль, сід або пошкоджене зображення!",
+    ok_hide: "Готово! Зображення stego_container.png збережено.",
+    ok_ext: "Успішно розшифровано!"
+  },
+  ru: {
+    subtitle: "Offline • AES-256-GCM + LSB",
+    tab_hide: "🔒 Спрятать данные", tab_extract: "🔓 Извлечь данные",
+    hide_src: "1. Изображение-контейнер:", hide_mode: "2. Что спрятать:",
+    mode_text: "✍ Текст", mode_file: "📎 Файл", browse: "Обзор...",
+    cap_def: "Выберите изображение-контейнер",
+    cap_ready: "Контейнер {res} • Доступно: {kb} КБ",
+    cap_ok: "Заполнено: {used} КБ из {max} КБ ({pct}%) ✓",
+    cap_over: "Переполнение: {used} КБ > {max} КБ ✕",
+    pwd: "3. Пароль шифрования (AES):", seed: "4. Свой сид (необязательно):",
+    btn_hide: "ЗАШИФРОВАТЬ И СПРЯТАТЬ", btn_hide_busy: "ШИФРОВАНИЕ...",
+    seed_def: "Сгенерированный ключ пикселей (СИД):",
+    seed_copied: "Ключ скопирован ✓", seed_saved: "Ключ сохранен в .key ✓",
+    copy: "📋 Копировать", save_key: "💾 В .key",
+    ext_img: "1. Изображение со скрытыми данными (.png):",
+    ext_seed: "2. Ключ пикселей (СИД или .key):", from_key: "📂 .key",
+    ext_pwd: "3. Пароль расшифровки (AES):",
+    btn_ext: "ИЗВЛЕЧЬ И РАСШИФРОВАТЬ", btn_ext_busy: "РАСШИФРОВКА...",
+    ext_res: "Расшифрованный текст:",
+    err_fields: "Заполните все обязательные поля.",
+    err_space: "Данные не помещаются в это изображение!",
+    err_decrypt: "Неверный пароль, сид или поврежденное изображение!",
+    ok_hide: "Готово! Изображение stego_container.png сохранено.",
+    ok_ext: "Успешно расшифровано!"
+  },
+  en: {
+    subtitle: "Offline • AES-256-GCM + LSB",
+    tab_hide: "🔒 Hide Data", tab_extract: "🔓 Extract Data",
+    hide_src: "1. Container image:", hide_mode: "2. Payload to hide:",
+    mode_text: "✍ Text", mode_file: "📎 File", browse: "Browse...",
+    cap_def: "Select a container image",
+    cap_ready: "Container {res} • Capacity: {kb} KB",
+    cap_ok: "Used: {used} KB of {max} KB ({pct}%) ✓",
+    cap_over: "Overflow: {used} KB > {max} KB ✕",
+    pwd: "3. Encryption password (AES):", seed: "4. Custom seed (optional):",
+    btn_hide: "ENCRYPT & HIDE DATA", btn_hide_busy: "ENCRYPTING...",
+    seed_def: "Generated pixel key (SEED):",
+    seed_copied: "Key copied ✓", seed_saved: "Key saved to .key ✓",
+    copy: "📋 Copy", save_key: "💾 .key",
+    ext_img: "1. Stego image (.png):",
+    ext_seed: "2. Pixel key (SEED or .key):", from_key: "📂 .key",
+    ext_pwd: "3. Decryption password (AES):",
+    btn_ext: "EXTRACT & DECRYPT", btn_ext_busy: "DECRYPTING...",
+    ext_res: "Decrypted text:",
+    err_fields: "Please fill in all required fields.",
+    err_space: "Data does not fit in this image!",
+    err_decrypt: "Wrong password, seed, or corrupted image!",
+    ok_hide: "Done! stego_container.png saved.",
+    ok_ext: "Successfully decrypted!"
+  }
+};
+
+let lang = "uk", payloadMode = "text", hideImg = null, secretFile = null, extImg = null;
+const $ = id => document.getElementById(id);
+
+function applyLang() {
+  const t = TR[lang];
+  $("subtitle").textContent = t.subtitle;
+  $("tabHideBtn").textContent = t.tab_hide;
+  $("tabExtractBtn").textContent = t.tab_extract;
+  $("lblHideSrc").textContent = t.hide_src;
+  $("btnHideImg").textContent = t.browse;
+  $("lblHideMode").textContent = t.hide_mode;
+  $("pillText").textContent = t.mode_text;
+  $("pillFile").textContent = t.mode_file;
+  $("btnSecretFile").textContent = t.browse;
+  $("lblHidePwd").textContent = t.pwd;
+  $("lblHideSeed").textContent = t.seed;
+  $("btnRunHide").textContent = t.btn_hide;
+  $("lblSeedStatus").textContent = t.seed_def;
+  $("btnCopySeed").textContent = t.copy;
+  $("btnSaveKey").textContent = t.save_key;
+  $("lblExtImg").textContent = t.ext_img;
+  $("btnExtImg").textContent = t.browse;
+  $("lblExtSeed").textContent = t.ext_seed;
+  $("btnExtKey").textContent = t.from_key;
+  $("lblExtPwd").textContent = t.ext_pwd;
+  $("btnRunExtract").textContent = t.btn_ext;
+  $("lblExtRes").textContent = t.ext_res;
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  updateCap();
+}
+
+document.querySelectorAll(".lang-btn").forEach(b => b.onclick = () => { lang = b.dataset.lang; applyLang(); });
+$("tabHideBtn").onclick = () => {
+  $("hidePane").classList.remove("hidden"); $("extractPane").classList.add("hidden");
+  $("tabHideBtn").className = "tab-btn active-hide"; $("tabExtractBtn").className = "tab-btn";
+};
+$("tabExtractBtn").onclick = () => {
+  $("extractPane").classList.remove("hidden"); $("hidePane").classList.add("hidden");
+  $("tabExtractBtn").className = "tab-btn active-extract"; $("tabHideBtn").className = "tab-btn";
+};
+$("pillText").onclick = () => { payloadMode = "text"; $("pillText").classList.add("active"); $("pillFile").classList.remove("active"); $("textModeBox").classList.remove("hidden"); $("fileModeBox").classList.add("hidden"); updateCap(); };
+$("pillFile").onclick = () => { payloadMode = "file"; $("pillFile").classList.add("active"); $("pillText").classList.remove("active"); $("fileModeBox").classList.remove("hidden"); $("textModeBox").classList.add("hidden"); updateCap(); };
+
+function loadImage(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+$("btnHideImg").onclick = () => $("hideImgInput").click();
+$("hideImgInput").onchange = async e => {
+  if (e.target.files[0]) {
+    hideImg = await loadImage(e.target.files[0]);
+    $("hideImgName").value = e.target.files[0].name;
+    updateCap();
+  }
+};
+$("btnSecretFile").onclick = () => $("secretFileInput").click();
+$("secretFileInput").onchange = e => {
+  if (e.target.files[0]) { secretFile = e.target.files[0]; $("secretFileName").value = secretFile.name; updateCap(); }
+};
+$("secretText").oninput = updateCap;
+$("btnExtImg").onclick = () => $("extImgInput").click();
+$("extImgInput").onchange = async e => {
+  if (e.target.files[0]) { extImg = await loadImage(e.target.files[0]); $("extImgName").value = e.target.files[0].name; }
+};
+$("btnExtKey").onclick = () => $("extKeyInput").click();
+$("extKeyInput").onchange = async e => {
+  if (e.target.files[0]) $("extSeed").value = (await e.target.files[0].text()).trim();
+};
+
+function updateCap() {
+  const t = TR[lang];
+  if (!hideImg) { $("capText").textContent = t.cap_def; $("capBar").style.width = "0%"; return; }
+  const maxBytes = Math.max(0, Math.floor((hideImg.width * hideImg.height * 3) / 8) - 64);
+  const maxKb = (maxBytes / 1024).toFixed(1);
+  let used = 0;
+  if (payloadMode === "text") used = new TextEncoder().encode($("secretText").value).length;
+  else if (secretFile) used = secretFile.size;
+  if (!used) {
+    $("capText").textContent = t.cap_ready.replace("{res}", `${hideImg.width}x${hideImg.height}`).replace("{kb}", maxKb);
+    $("capBar").style.width = "0%"; $("capBar").classList.remove("danger"); return;
+  }
+  const pct = Math.min(100, (used / Math.max(1, maxBytes)) * 100);
+  const usedKb = (used / 1024).toFixed(2);
+  $("capBar").style.width = pct.toFixed(1) + "%";
+  const over = used > maxBytes;
+  $("capBar").classList.toggle("danger", over);
+  $("capText").textContent = (over ? t.cap_over : t.cap_ok).replace("{used}", usedKb).replace("{max}", maxKb).replace("{pct}", pct.toFixed(1));
+}
+
+function hashSeed(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function getShuffledIndices(total, seedStr) {
+  const idx = new Uint32Array(total);
+  for (let i = 0; i < total; i++) idx[i] = i;
+  const rng = mulberry32(hashSeed(seedStr));
+  for (let i = total - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+  }
+  return idx;
+}
+
+async function deriveAesKey(password, salt) {
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: 200000, hash: "SHA-256" },
+    km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+  );
+}
+
+function showStatus(id, msg, ok) {
+  const el = $(id); el.textContent = msg; el.className = "status-msg " + (ok ? "ok" : "err");
+}
+
+function triggerDownload(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+$("btnRunHide").onclick = async () => {
+  const t = TR[lang];
+  const pwd = $("hidePwd").value.trim();
+  if (!hideImg || !pwd) return showStatus("hideStatus", t.err_fields, false);
+  let rawBytes, fname = "secret_message.txt";
+  if (payloadMode === "text") {
+    const txt = $("secretText").value;
+    if (!txt.trim()) return showStatus("hideStatus", t.err_fields, false);
+    rawBytes = new TextEncoder().encode(txt);
+  } else {
+    if (!secretFile) return showStatus("hideStatus", t.err_fields, false);
+    rawBytes = new Uint8Array(await secretFile.arrayBuffer());
+    fname = secretFile.name;
+  }
+  $("btnRunHide").disabled = true; $("btnRunHide").textContent = t.btn_hide_busy;
+  try {
+    const nameBytes = new TextEncoder().encode(fname);
+    const inner = new Uint8Array(2 + nameBytes.length + rawBytes.length);
+    inner[0] = (nameBytes.length >> 8) & 255; inner[1] = nameBytes.length & 255;
+    inner.set(nameBytes, 2); inner.set(rawBytes, 2 + nameBytes.length);
+
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesKey(pwd, salt);
+    const enc = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, inner));
+
+    const pkg = new Uint8Array(4 + 16 + 12 + enc.length);
+    const totalLen = 16 + 12 + enc.length;
+    pkg[0] = (totalLen >>> 24) & 255; pkg[1] = (totalLen >>> 16) & 255; pkg[2] = (totalLen >>> 8) & 255; pkg[3] = totalLen & 255;
+    pkg.set(salt, 4); pkg.set(iv, 20); pkg.set(enc, 32);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = hideImg.width; canvas.height = hideImg.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(hideImg, 0, 0);
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const totalChannels = canvas.width * canvas.height * 3;
+    if (pkg.length * 8 > totalChannels) throw new Error(t.err_space);
+
+    const seed = $("hideCustomSeed").value.trim() || Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
+    const order = getShuffledIndices(totalChannels, seed);
+
+    let bitPos = 0;
+    for (let i = 0; i < pkg.length; i++) {
+      for (let b = 7; b >= 0; b--) {
+        const ch = order[bitPos++];
+        const pxIdx = Math.floor(ch / 3) * 4 + (ch % 3);
+        imgData.data[pxIdx] = (imgData.data[pxIdx] & ~1) | ((pkg[i] >> b) & 1);
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+    $("generatedSeed").value = seed;
+    triggerDownload(blob, "stego_container.png");
+    showStatus("hideStatus", t.ok_hide, true);
+  } catch (e) {
+    showStatus("hideStatus", e.message, false);
+  } finally {
+    $("btnRunHide").disabled = false; $("btnRunHide").textContent = t.btn_hide;
+  }
+};
+
+$("btnCopySeed").onclick = () => {
+  const s = $("generatedSeed").value;
+  if (!s || s === "—") return;
+  navigator.clipboard.writeText(s);
+  $("lblSeedStatus").textContent = TR[lang].seed_copied;
+};
+$("btnSaveKey").onclick = () => {
+  const s = $("generatedSeed").value;
+  if (!s || s === "—") return;
+  triggerDownload(new Blob([s], { type: "text/plain" }), "stego_container.key");
+  $("lblSeedStatus").textContent = TR[lang].seed_saved;
+};
+
+$("btnRunExtract").onclick = async () => {
+  const t = TR[lang];
+  const seed = $("extSeed").value.trim(), pwd = $("extPwd").value.trim();
+  if (!extImg || !seed || !pwd) return showStatus("extractStatus", t.err_fields, false);
+  $("btnRunExtract").disabled = true; $("btnRunExtract").textContent = t.btn_ext_busy;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = extImg.width; canvas.height = extImg.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(extImg, 0, 0);
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const totalChannels = canvas.width * canvas.height * 3;
+    const order = getShuffledIndices(totalChannels, seed);
+
+    function readBytes(startBit, count) {
+      const out = new Uint8Array(count);
+      let bp = startBit;
+      for (let i = 0; i < count; i++) {
+        let val = 0;
+        for (let b = 0; b < 8; b++) {
+          const ch = order[bp++];
+          const pxIdx = Math.floor(ch / 3) * 4 + (ch % 3);
+          val = (val << 1) | (data[pxIdx] & 1);
+        }
+        out[i] = val;
+      }
+      return out;
+    }
+
+    const lenBytes = readBytes(0, 4);
+    const payloadLen = ((lenBytes[0] << 24) | (lenBytes[1] << 16) | (lenBytes[2] << 8) | lenBytes[3]) >>> 0;
+    if (payloadLen < 29 || (4 + payloadLen) * 8 > totalChannels) throw new Error(t.err_decrypt);
+
+    const payload = readBytes(32, payloadLen);
+    const salt = payload.slice(0, 16), iv = payload.slice(16, 28), enc = payload.slice(28);
+    const key = await deriveAesKey(pwd, salt);
+    const inner = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, enc));
+    const nameLen = (inner[0] << 8) | inner[1];
+    const fname = new TextDecoder().decode(inner.slice(2, 2 + nameLen));
+    const fileBytes = inner.slice(2 + nameLen);
+
+    if (fname.endsWith(".txt")) {
+      $("extractedText").value = new TextDecoder().decode(fileBytes);
+    } else {
+      $("extractedText").value = `[${fname}]`;
+      triggerDownload(new Blob([fileBytes]), fname);
+    }
+    showStatus("extractStatus", `${t.ok_ext} (${fname})`, true);
+  } catch (e) {
+    showStatus("extractStatus", t.err_decrypt, false);
+  } finally {
+    $("btnRunExtract").disabled = false; $("btnRunExtract").textContent = t.btn_ext;
+  }
+};
+
+applyLang();
+</script>
+</body>
+</html>

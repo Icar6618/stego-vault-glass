@@ -1,0 +1,4 @@
+pillow
+cryptography
+tkinterdnd2
+pyinstaller
